@@ -23,6 +23,28 @@ The editor is local-first: projects live in the browser (IndexedDB), and the
 manuscript is only sent to the compile service to be typeset. Nothing is stored
 server-side.
 
+### The editor
+
+Four columns on a wide screen (≥ 1200px): **outline · text · pages · inspector**.
+The side columns fold away from the top bar; below 1200px they open as drawers.
+
+- **Outline** — the chapter list with page numbers from the compiled PDF, plus
+  word and page counts.
+- **Text** — paste Markdown, drop a `.md` / `.markdown` / `.txt` file (max 2 MB),
+  or start from the sample manuscript.
+- **Pages** — the compiled PDF, one page under the other or as two-page spreads.
+- **Inspector** — template, trim size (5 × 8 in, 6 × 9 in, A5, or custom), body
+  face (one of the bundled faces or an uploaded `.otf` / `.ttf`), and the page
+  specification.
+- A view switch (text · both · pages), a ⌘K command palette, and light and dark
+  themes.
+- **Export** writes a PDF, or an EPUB that Pandoc builds without the Typst
+  template, with an optional table of contents. The file goes through the
+  browser's save dialog where it has one, and downloads otherwise.
+
+`design/` keeps three UI direction mockups (Atelier, Galley, Meja) as standalone
+HTML, a design archive.
+
 ### The templates
 
 | Template       | Body face             | For                          |
@@ -50,7 +72,7 @@ npm run dev
 ```
 
 Open the app, start from the sample manuscript or paste your own Markdown, and
-the right-hand pane renders the compiled book as you type.
+the pages column renders the compiled book as you type.
 
 ## Deployment
 
@@ -62,8 +84,11 @@ app can run anywhere Next.js does. A working split:
   `compile-service/Dockerfile`. A `render.yaml` blueprint is included. You get a
   `https://<name>.onrender.com` URL.
 - **web → [Cloudflare Workers](https://workers.cloudflare.com)** via
-  [`@opennextjs/cloudflare`](https://opennext.js.org/cloudflare). Set the app's
-  `COMPILE_SERVICE_URL` variable to the compile service's public URL.
+  [`@opennextjs/cloudflare`](https://opennext.js.org/cloudflare). The app's
+  `COMPILE_SERVICE_URL` lives in the `vars` block of `web/wrangler.jsonc` and
+  points at the Render service; `wrangler deploy` overwrites dashboard variables
+  from that block, so change the URL there. `web/.node-version` pins Node 22 for
+  the Cloudflare build.
 
 ```bash
 cd web
